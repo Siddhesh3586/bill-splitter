@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BaantDost — Bill Splitter | Kharcha baanto, dosti pakki</title>
+<meta name="description" content="BaantDost is a free group bill splitter: add dost, add kharcha, and instantly see kaun kisko kitna dega — with the fewest possible payments. Works fully in your browser.">
+<meta property="og:title" content="BaantDost — Bill Splitter">
+<meta property="og:description" content="Kharcha baanto, dosti pakki. Group expenses, balances and smart settlement — no signup, no server.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%230e5a4a'/%3E%3Cpath d='M32 14v36M20 24c0-4 5-6 12-6s12 2 12 6-4 6-12 8-12 4-12 8 5 6 12 6 12-2 12-6' stroke='%23f6c453' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="BaantDost home">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="14" fill="#0e5a4a"/><path d="M32 14v36M20 24c0-4 5-6 12-6s12 2 12 6-4 6-12 8-12 4-12 8 5 6 12 6 12-2 12-6" stroke="#f6c453" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <span>Baant<em>Dost</em></span>
+  </a>
+  <span class="pill"><i></i> Browser mein hi · private</span>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="kicker">Dinner · Trip · Flat · Party</p>
+    <h1>Kharcha baanto,<br><span>dosti pakki.</span></h1>
+    <p class="sub">Dost add karo, kharcha likho — BaantDost khud bata dega <b>kaun kisko kitna dega</b>, woh bhi sabse kam payments mein. Koi signup nahi, data tumhare phone mein hi rehta hai.</p>
+    <div class="presets" role="group" aria-label="Sample hisaab load karo">
+      <span>Try karo:</span>
+      <button type="button" class="chip" data-preset="dinner">🍽️ Dinner night</button>
+      <button type="button" class="chip" data-preset="goa">🏖️ Goa trip</button>
+      <button type="button" class="chip" data-preset="flat">🏠 Flat ka mahina</button>
+      <button type="button" class="chip ghost" id="clearAll">↺ Sab saaf karo</button>
+    </div>
+  </section>
+
+  <section class="stats reveal" aria-label="Hisaab summary">
+    <div class="stat"><b id="statTotal">₹0</b><span>Total kharcha</span></div>
+    <div class="stat"><b id="statPerHead">₹0</b><span>Per head average</span></div>
+    <div class="stat"><b id="statCount">0</b><span>Kharcha entries</span></div>
+    <div class="stat"><b id="statTop">—</b><span>Sabse zyada diya</span></div>
+  </section>
+
+  <div class="layout">
+    <div class="col">
+      <section class="card reveal" aria-label="Dost add karo">
+        <h2><span class="step">1</span> Dost kaun-kaun hain?</h2>
+        <form id="personForm" class="row-form">
+          <label class="sr" for="personName">Dost ka naam</label>
+          <input id="personName" type="text" placeholder="Naam likho — jaise Rohit" maxlength="20" autocomplete="off">
+          <button class="btn" type="submit">+ Add karo</button>
+        </form>
+        <p class="hint" id="peopleHint">Kam se kam 2 dost chahiye hisaab ke liye.</p>
+        <ul class="people" id="peopleList"></ul>
+        <div class="empty" id="peopleEmpty">
+          <div class="empty-icon" aria-hidden="true">👥</div>
+          <p>Abhi koi dost nahi hai.<br>Pehla naam upar likh ke add karo.</p>
+        </div>
+      </section>
+
+      <section class="card reveal" aria-label="Kharcha add karo">
+        <h2><span class="step">2</span> Kharcha add karo</h2>
+        <form id="expenseForm">
+          <div class="grid2">
+            <label>Kis cheez ka?
+              <input id="expTitle" type="text" placeholder="Pizza, cab, hotel…" maxlength="40" autocomplete="off">
+            </label>
+            <label>Kitna laga? (₹)
+              <input id="expAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="1200">
+            </label>
+            <label>Paise kisne diye?
+              <select id="expPayer"></select>
+            </label>
+            <label>Category
+              <select id="expCategory">
+                <option>🍽️ Khana-peena</option>
+                <option>🚕 Travel</option>
+                <option>🏨 Stay</option>
+                <option>🎟️ Masti / tickets</option>
+                <option>🛒 Ghar ka saaman</option>
+                <option>💡 Bill / rent</option>
+                <option>✨ Kuch aur</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="split-box">
+            <legend>Ye kharcha kinmein baantna hai?</legend>
+            <div class="split-actions">
+              <button type="button" class="mini" id="splitAll">Sab mein</button>
+              <button type="button" class="mini" id="splitNone">Kisi mein nahi</button>
+              <span class="split-note" id="splitNote"></span>
+            </div>
+            <div class="split-people" id="splitPeople"></div>
+          </fieldset>
+          <p class="error" id="expError" role="alert" hidden></p>
+          <button class="btn big" type="submit">Kharcha jodo →</button>
+        </form>
+      </section>
+
+      <section class="card reveal" aria-label="Quick split calculator">
+        <h2>⚡ Quick split — sirf ek bill</h2>
+        <p class="hint">Group nahi banana? Bill, tip aur log daalo, per-head turant.</p>
+        <div class="grid3">
+          <label>Bill (₹)<input id="qBill" type="number" inputmode="decimal" min="0" step="any" value="2400"></label>
+          <label>Tip %<input id="qTip" type="number" inputmode="decimal" min="0" max="100" step="any" value="10"></label>
+          <label>Kitne log?<input id="qPeople" type="number" inputmode="numeric" min="1" max="100" step="1" value="4"></label>
+        </div>
+        <div class="quick-out" aria-live="polite">
+          <div><span>Total (tip ke saath)</span><b id="qTotal">₹2,640</b></div>
+          <div class="highlight"><span>Har ek dega</span><b id="qPerHead">₹660</b></div>
+        </div>
+        <div class="tip-chips" role="group" aria-label="Tip jaldi chuno">
+          <button type="button" class="chip" data-tip="0">No tip</button>
+          <button type="button" class="chip" data-tip="5">5%</button>
+          <button type="button" class="chip" data-tip="10">10%</button>
+          <button type="button" class="chip" data-tip="15">15%</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card settle reveal" aria-label="Settlement — kaun kisko dega">
+        <h2><span class="step gold">3</span> Kaun kisko kitna dega?</h2>
+        <div id="settlementList" aria-live="polite"></div>
+        <div class="empty" id="settleEmpty">
+          <div class="empty-icon" aria-hidden="true">🧾</div>
+          <p>Dost aur kharcha add karte hi<br>settlement yahan dikh jayega.</p>
+        </div>
+        <div class="settle-actions" id="settleActions" hidden>
+          <button class="btn" id="copySummary" type="button">📋 Hisaab copy karo</button>
+          <button class="btn ghost" id="downloadSummary" type="button">⬇ .txt download</button>
+        </div>
+        <p class="hint" id="copyNote" aria-live="polite"></p>
+      </section>
+
+      <section class="card reveal" aria-label="Har dost ka balance">
+        <h2>Har dost ka balance</h2>
+        <p class="hint"><span class="dot green"></span> Lena hai &nbsp; <span class="dot red"></span> Dena hai</p>
+        <div id="balanceList"></div>
+        <div class="empty" id="balanceEmpty">
+          <div class="empty-icon" aria-hidden="true">⚖️</div>
+          <p>Balance tab dikhega jab<br>pehla kharcha judega.</p>
+        </div>
+      </section>
+
+      <section class="card reveal" aria-label="Kharcha list">
+        <div class="card-head">
+          <h2>Kharcha list</h2>
+          <span class="count-pill" id="expCountPill">0 entries</span>
+        </div>
+        <ul class="expenses" id="expenseList"></ul>
+        <div class="empty" id="expenseEmpty">
+          <div class="empty-icon" aria-hidden="true">🛒</div>
+          <p>Abhi koi kharcha nahi.<br>Upar se pehla kharcha jodo.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="how reveal" aria-label="Kaise kaam karta hai">
+    <h2>Hisaab kaise banta hai?</h2>
+    <div class="how-grid">
+      <div><b>1 · Barabar baant</b><p>Har kharcha unhi doston mein barabar bantta hai jinhe tumne chuna — sab mein, ya sirf kuch mein.</p></div>
+      <div><b>2 · Net balance</b><p>Har dost ke diye hue paise minus uske hisse ka kharcha = uska net balance. Plus matlab lena hai, minus matlab dena hai.</p></div>
+      <div><b>3 · Kam se kam payment</b><p>BaantDost sabse bade dene wale ko sabse bade lene wale se milata hai, taaki total payments sabse kam hon.</p></div>
+    </div>
+    <p class="fine">Sab kuch tumhare browser ke localStorage mein save hota hai — koi server, koi account, koi tracking nahi. Sample hisaab (Dinner / Goa / Flat) sirf try karne ke liye hain.</p>
+  </section>
+</main>
+
+<footer>
+  <span>BaantDost — kharcha baanto, dosti pakki.</span>
+  <span>Data sirf tumhare browser mein rehta hai.</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="script.js"></script>
+</body>
+</html>
