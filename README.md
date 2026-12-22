@@ -1,4 +1,4 @@
-# BaantDost — Bill Splitter
+# SplitBill — Bill Splitter
 
 **Kharcha baanto, dosti pakki.** A free group bill splitter that runs entirely
 in the browser — add dost, add kharcha, and instantly see *kaun kisko kitna

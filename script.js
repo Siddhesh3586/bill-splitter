@@ -1,5 +1,5 @@
 "use strict";
-/* BaantDost — group bill splitter. Pure logic first (unit-testable), UI below. */
+/* SplitBill — group bill splitter. Pure logic first (unit-testable), UI below. */
 
 var AVATAR_COLORS = ["#0e5a4a", "#d9603b", "#b07d10", "#38618c", "#7a4a7e", "#2e7d6b", "#a83a5c", "#5b6b2f"];
 
@@ -245,7 +245,7 @@ if (typeof document !== "undefined") (function () {
   function summaryText() {
     var data = computeBalances(state.people, state.expenses);
     var transfers = computeSettlement(state.people, data.balance);
-    var lines = ["🧾 BaantDost hisaab", "Total kharcha: " + formatINR(data.total) +
+    var lines = ["🧾 SplitBill hisaab", "Total kharcha: " + formatINR(data.total) +
       " · " + state.people.length + " dost · " + state.expenses.length + " entries", ""];
     if (transfers.length === 0) lines.push("🎉 Sabka hisaab barabar hai — kisi ko kuch dena nahi.");
     else {
@@ -411,7 +411,7 @@ if (typeof document !== "undefined") (function () {
     var blob = new Blob([summaryText()], { type: "text/plain;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "baantdost-hisaab.txt";
+    a.download = "splitbill-hisaab.txt";
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     toast("Hisaab download ho gaya ⬇");
