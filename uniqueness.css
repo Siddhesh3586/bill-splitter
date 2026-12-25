@@ -1,0 +1,279 @@
+/* UNIQUE IDENTITY: Restaurant Receipt — a guest check on a dark table.
+   Dark slate/teal table surface, white thermal receipt paper only on the
+   cards, perforated punched edges, dashed tear lines, mono printed totals,
+   red PAID stamp, stamped rectangular tag buttons (no pills).
+   Override layer only: no features, IDs or content changed. */
+
+:root{
+  --table:#10262e;--table2:#0b1b21;
+  --receipt:#fdfdf7;--receipt2:#f6f6ec;
+  --ink:#1d2623;--muted:#5f6d67;
+  --stamp:#bc2b21;--stamp-soft:#fbeae7;
+  --teal:#0d6e5f;--teal2:#0a5549;--teal-soft:#e2efe9;
+  --line:#d7d7c6;--tear:#b9bcab;
+  --shadow:5px 6px 0 rgba(0,0,0,.32);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+
+/* ---- the table: dark slate/teal surface, faint plank seams ---- */
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background-color:var(--table);
+  background-image:
+    radial-gradient(820px 420px at 50% -8%,rgba(38,110,110,.34),transparent 62%),
+    repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.035) 118px 119px),
+    linear-gradient(180deg,var(--table) 0%,var(--table2) 100%);
+  overflow-x:clip;
+}
+.grain{display:none} /* no grain/blur layer on the table */
+input,select,button{font-family:inherit}
+:focus-visible{outline:3px solid rgba(188,43,33,.55);outline-offset:2px}
+
+/* ---- topbar: printed header strip on the table ---- */
+.topbar{
+  background:rgba(11,27,33,.96);backdrop-filter:none;
+  border-bottom:2px dashed rgba(253,253,247,.35);color:var(--receipt);
+}
+.brand{color:var(--receipt);font-family:var(--mono);letter-spacing:.02em;text-transform:uppercase}
+.brand em{color:#7fd1bd}
+.mark{border-radius:3px}
+.brand:hover .mark{transform:rotate(-5deg)}
+.pill{
+  border-radius:3px;background:transparent;color:#cfe3dc;
+  border:1.5px dashed rgba(253,253,247,.5);
+  font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+}
+.pill i{background:#43c98a;animation:none;border-radius:0;width:7px;height:7px}
+
+/* ---- perforated receipt paper (shared by hero + cards + tickets) ---- */
+.hero,.card,.stat,.how-grid>div{position:relative}
+.hero::before,.card::before,.how-grid>div::before,
+.hero .tear-b,.card::after,.how-grid>div::after{pointer-events:none}
+.hero::before,.card::before,.how-grid>div::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:10px;z-index:1;
+  background-image:radial-gradient(circle at 9px 0,var(--table) 5px,transparent 6px);
+  background-size:18px 10px;background-repeat:repeat-x;
+}
+.card::after,.how-grid>div::after{
+  content:"";position:absolute;bottom:0;left:0;right:0;height:10px;z-index:1;
+  background-image:radial-gradient(circle at 9px 10px,var(--table) 5px,transparent 6px);
+  background-size:18px 10px;background-repeat:repeat-x;
+}
+
+/* ---- hero: the guest check itself, left-aligned printed header ---- */
+.hero{
+  text-align:left;background-color:var(--receipt);border:1px solid var(--line);
+  /* bottom perforation punches (top punches are ::before, stamp is ::after) */
+  background-image:radial-gradient(circle at 9px 10px,var(--table) 5px,transparent 6px);
+  background-size:18px 10px;background-repeat:repeat-x;background-position:bottom left;
+  border-radius:3px;box-shadow:var(--shadow);
+  padding:34px 26px 28px;margin-top:22px;
+}
+/* red PAID stamp slammed on the check */
+.hero::after{
+  content:"PAID ✓";position:absolute;top:20px;right:20px;z-index:2;
+  font-family:var(--mono);font-weight:800;font-size:1.05rem;letter-spacing:.22em;
+  color:var(--stamp);border:3px double var(--stamp);border-radius:3px;
+  padding:5px 12px 5px 15px;transform:rotate(8deg);opacity:.88;pointer-events:none;
+}
+.kicker{
+  font-family:var(--mono);color:var(--stamp);letter-spacing:.18em;font-size:.74rem;
+  max-width:68%;border-bottom:2px dashed var(--tear);padding-bottom:10px;margin-bottom:16px;
+}
+h1{
+  font-family:var(--mono);text-transform:uppercase;letter-spacing:-.015em;
+  font-size:clamp(1.9rem,6.4vw,3.4rem);line-height:1.12;
+}
+h1 span{color:var(--teal)}
+h1 span::after{display:none} /* kill the gold highlight swipe */
+h1 span{border-bottom:3px dashed var(--stamp);padding-bottom:2px}
+.sub{margin:16px 0 0;max-width:600px;color:#3c4a44}
+.presets{justify-content:flex-start;font-family:var(--mono);font-size:.8rem;
+  text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+
+/* ---- stamped rectangular tags, never pills ---- */
+.chip,.mini{
+  border-radius:3px;background:var(--receipt);color:var(--teal2);
+  border:1.5px dashed var(--tear);font-family:var(--mono);
+  font-size:.82rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  box-shadow:3px 3px 0 rgba(29,38,35,.14);
+}
+.chip:hover,.mini:hover{
+  transform:translate(-1px,-1px) rotate(-.6deg);background:#fff;
+  border-color:var(--stamp);color:var(--stamp);
+  box-shadow:4px 4px 0 rgba(188,43,33,.22);
+}
+.chip:active,.mini:active{transform:translate(2px,2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+.chip.ghost{color:var(--stamp);border-color:rgba(188,43,33,.55)}
+.btn{
+  border-radius:3px;background:var(--teal);color:var(--receipt);
+  border:2px solid var(--teal2);
+  outline:1.5px dashed rgba(253,253,247,.65);outline-offset:-7px;
+  font-family:var(--mono);font-size:.88rem;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:4px 4px 0 rgba(0,0,0,.3);
+}
+.btn:hover{background:var(--teal2);transform:translate(-1px,-1px);box-shadow:5px 5px 0 rgba(0,0,0,.3)}
+.btn:active{transform:translate(3px,3px) rotate(-.4deg);box-shadow:0 0 0 rgba(0,0,0,0)}
+.btn.ghost{
+  background:var(--receipt);color:var(--stamp);
+  border:2px dashed rgba(188,43,33,.6);outline:none;
+}
+.btn.ghost:hover{background:var(--stamp-soft);border-color:var(--stamp)}
+.count-pill{
+  border-radius:3px;background:transparent;color:var(--stamp);
+  border:1.5px dashed rgba(188,43,33,.6);font-family:var(--mono);
+  font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* ---- stats: four torn-off receipt tickets ---- */
+.stat{
+  background:var(--receipt);color:var(--ink);border:1px solid var(--line);
+  border-top:2px dashed var(--tear);border-radius:3px;
+  box-shadow:4px 5px 0 rgba(0,0,0,.3);text-align:left;padding:16px 16px 14px;
+}
+.stat::before{display:none} /* kill the sheen sweep */
+.stat::after{ /* torn bottom edge punches */
+  content:"";position:absolute;bottom:0;left:0;right:0;height:10px;pointer-events:none;
+  background-image:radial-gradient(circle at 9px 10px,var(--table) 5px,transparent 6px);
+  background-size:18px 10px;background-repeat:repeat-x;
+}
+.stat b{font-family:var(--mono);color:var(--ink);letter-spacing:-.02em}
+.stat:first-child b{color:var(--stamp)}
+.stat span{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;color:var(--muted);opacity:1}
+
+/* ---- cards: receipt slips with dashed tear lines ---- */
+.card{
+  background:var(--receipt);border:1px solid var(--line);border-radius:3px;
+  box-shadow:var(--shadow);padding:26px 20px 24px;
+}
+.card h2{
+  font-family:var(--mono);font-size:1.02rem;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;
+  border-bottom:2px dashed var(--tear);padding-bottom:12px;
+}
+.card-head h2{border-bottom:0;padding-bottom:0}
+.card-head{border-bottom:2px dashed var(--tear);padding-bottom:12px;margin-bottom:6px}
+.step{
+  border-radius:3px;background:transparent;color:var(--stamp);
+  border:2px solid var(--stamp);font-family:var(--mono);
+  transform:rotate(-4deg);width:28px;height:28px;font-size:.9rem;
+}
+.step.gold{background:var(--stamp-soft);color:var(--stamp);border-color:var(--stamp)}
+.card.settle{border:2px dashed rgba(188,43,33,.65);background:var(--receipt)}
+.hint{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em}
+.dot{border-radius:0;width:8px;height:8px}
+.dot.green{background:var(--teal)}.dot.red{background:var(--stamp)}
+.empty{font-family:var(--mono);font-size:.85rem}
+.empty-icon{animation:none;filter:grayscale(.25)}
+
+/* ---- form fields printed on the slip ---- */
+label{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#43534c}
+input,select{
+  border-radius:3px;background:#fffef9;color:var(--ink);
+  border:1.5px dashed var(--tear);font-family:var(--mono);font-size:.98rem;
+}
+input:focus,select:focus{
+  border:1.5px solid var(--teal);box-shadow:3px 3px 0 var(--teal-soft);
+}
+.split-box{border:1.5px dashed rgba(188,43,33,.5);border-radius:3px;background:var(--receipt2)}
+.split-box legend{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--stamp)}
+.split-note{font-family:var(--mono);font-size:.75rem}
+.split-chip{
+  border-radius:3px;background:#fff;border:1.5px dashed var(--tear);
+  font-family:var(--mono);font-size:.85rem;
+}
+.split-chip:has(input:checked){background:var(--teal-soft);border:1.5px solid var(--teal)}
+.split-chip:has(input:focus-visible){box-shadow:0 0 0 3px rgba(13,110,95,.3)}
+.avatar{border-radius:3px;font-family:var(--mono)}
+.error{
+  border-radius:3px;background:var(--stamp-soft);color:var(--stamp);
+  border:1.5px dashed rgba(188,43,33,.6);font-family:var(--mono);font-size:.82rem;
+}
+
+/* ---- rows: printed lines separated by tear dashes ---- */
+.person,.expense,.transfer{
+  background:transparent;border:0;border-bottom:1.5px dashed var(--line);
+  border-radius:0;padding:11px 2px;
+}
+.person .pname,.expense .etitle{font-family:var(--mono);font-size:.95rem}
+.person .pmeta,.expense .emeta{font-family:var(--mono);font-size:.74rem}
+.expense .cat{border-radius:3px;background:var(--receipt2);border:1.5px dashed var(--tear)}
+.expense .eamt,.transfer .amt{font-family:var(--mono);color:var(--ink)}
+.transfer .who{font-family:var(--mono);font-size:.92rem}
+.transfer .arrow{color:var(--stamp);animation:none}
+.icon-btn{
+  border-radius:3px;background:#fff;color:var(--stamp);
+  border:1.5px dashed rgba(188,43,33,.55);
+}
+.icon-btn:hover{background:var(--stamp-soft);transform:rotate(-4deg)}
+.all-settled{font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.all-settled .big{animation:none}
+
+/* ---- balances: mono ledger sums + square ink bars ---- */
+.balance-top{font-family:var(--mono)}
+.balance-top .bamt.pos{color:var(--teal)}
+.balance-top .bamt.neg{color:var(--stamp)}
+.balance-sub{font-family:var(--mono);font-size:.74rem}
+.bar{height:9px;border-radius:0;background:transparent;border:1px dashed var(--tear)}
+.bar i{border-radius:0}
+.bar i.pos{background:var(--teal)}
+.bar i.neg{background:var(--stamp)}
+
+/* ---- quick split: total box with red stamp total ---- */
+.quick-out>div{
+  background:var(--receipt2);border:1.5px dashed var(--tear);border-radius:3px;text-align:left;
+}
+.quick-out span{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em}
+.quick-out b{font-family:var(--mono);letter-spacing:-.02em}
+.quick-out .highlight{
+  background:#fff;border:2px solid var(--stamp);transform:rotate(-1deg);
+  box-shadow:3px 3px 0 rgba(188,43,33,.25);
+}
+.quick-out .highlight span{color:var(--stamp)}
+.quick-out .highlight b{color:var(--stamp)}
+
+/* ---- how it works: slips lying on the table ---- */
+.how{text-align:left}
+.how h2{
+  font-family:var(--mono);color:var(--receipt);text-transform:uppercase;
+  letter-spacing:.08em;font-size:1.25rem;
+  border-bottom:2px dashed rgba(253,253,247,.4);padding-bottom:12px;
+}
+.how-grid>div{
+  background:var(--receipt);border:1px solid var(--line);border-radius:3px;
+  box-shadow:4px 5px 0 rgba(0,0,0,.3);padding:24px 18px 20px;
+}
+.how-grid b{font-family:var(--mono);color:var(--stamp);text-transform:uppercase;letter-spacing:.06em;font-size:.88rem}
+.how-grid p{color:#3c4a44}
+.fine{margin:18px 0 0;color:#a9c2ba;font-family:var(--mono);font-size:.78rem;max-width:680px}
+
+footer{
+  font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;color:#a9c2ba;
+  border-top:2px dashed rgba(253,253,247,.35);justify-content:space-between;text-align:left;
+}
+.toast{
+  border-radius:3px;background:var(--receipt);color:var(--ink);
+  border:2px dashed rgba(188,43,33,.65);box-shadow:5px 6px 0 rgba(0,0,0,.35);
+  font-family:var(--mono);font-size:.85rem;
+}
+
+/* ---- motion: receipt unroll is owned by gsap-enhance.js;
+   without JS/GSAP everything is simply visible — never hidden. ---- */
+.reveal{opacity:1;transform:none;transition:none}
+@keyframes printLine{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:none}}
+.person,.expense,.transfer,.balance{animation:printLine .4s steps(8) both}
+
+@media(max-width:560px){
+  .hero{padding:30px 18px 24px}
+  .hero::after{top:16px;right:14px;font-size:.85rem;padding:4px 9px 4px 12px}
+  .kicker{max-width:60%}
+  .card{padding:24px 16px 22px}
+  .grid3{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  footer{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
